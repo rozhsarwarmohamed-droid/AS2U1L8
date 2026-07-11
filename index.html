@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Academy Stars 2 · Unit 1 · Lesson 8 Writing</title>
+<style>
+  :root{
+    /* ===== Design tokens: "jungle storybook" (bright & fun) ===== */
+    --sky-1:#BFE7FA;
+    --sky-2:#EAFBEF;
+    --paper:#BFE7FA;
+    --paper-deep:#EAFBEF;
+    --ink:#2B3B33;
+    --ink-soft:#4B5D54;
+    --card:#FFFDF6;
+    --card-border:#E7DFC6;
+    --green:#3FA65C;
+    --green-deep:#2C8146;
+    --rust:#FF8A3D;
+    --rust-deep:#E06A1F;
+    --gold:#FFC93C;
+    --gold-deep:#E0A519;
+    --sky-blue:#3AA8D8;
+    --sky-blue-deep:#2A82AA;
+    --coral:#FF6B6B;
+    --wrong:#E0574A;
+    --shadow: 0 6px 0 rgba(43,59,51,0.18);
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html{ height:100dvh; overflow:hidden; }
+  body{
+    height:100%;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    font-family:-apple-system,"Segoe UI",Roboto,"Segoe UI Rounded",Verdana,sans-serif;
+    color:var(--ink);
+    position:relative;
+    background:var(--paper);
+  }
+
+  /* ---------- fixed journal-page backdrop (never scrolls) ---------- */
+  .stage-bg{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .stage-bg svg{ width:100%; height:100%; display:block; }
+
+  /* ---------- header ---------- */
+  .app-header{
+    position:relative; z-index:2;
+    flex:0 0 auto;
+    display:flex; align-items:center; gap:10px;
+    padding:8px 12px;
+    background:rgba(255,253,246,0.92);
+    border-bottom:3px solid var(--card-border);
+  }
+  .app-header h1{
+    margin:0; font-size:clamp(15px,2.6vw,20px); line-height:1.15;
+    flex:1 1 auto; min-width:0;
+  }
+  .app-header h1 small{
+    display:block; font-weight:600; font-size:0.68em;
+    color:var(--ink-soft); letter-spacing:.02em;
+  }
+  .star-tally{
+    flex:0 0 auto; display:flex; align-items:center; gap:4px;
+    background:var(--card); border:2px solid var(--gold); border-radius:999px;
+    padding:6px 12px; font-weight:800; font-size:15px; min-height:40px; white-space:nowrap;
+  }
+
+  /* ---------- main scroll area ---------- */
+  .app-main{
+    position:relative; z-index:1;
+    flex:1 1 auto; min-height:0;
+    overflow-y:scroll; overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch;
+    padding:18px 16px 28px;
+  }
+
+  .screen{ display:none; max-width:1180px; margin:0 auto; }
+  .screen.active{ display:block; animation:riseIn .35s ease; }
+  @keyframes riseIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    display:inline-block; background:var(--green); color:#fff;
+    font-weight:800; font-size:13px; letter-spacing:.05em; text-transform:uppercase;
+    padding:5px 12px; border-radius:8px; margin-bottom:10px;
+  }
+  .screen h2{ margin:0 0 6px; font-size:clamp(22px,3.6vw,32px); line-height:1.15; }
+  .instruction{ margin:0 0 16px; font-size:clamp(15px,2.2vw,18px); color:var(--ink-soft); font-weight:600; }
+
+  .card{
+    background:var(--card); border:2px solid var(--card-border); border-radius:16px;
+    box-shadow:var(--shadow); padding:16px;
+  }
+  .stamp-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--gold); color:var(--ink); font-weight:800; font-size:13px;
+    padding:5px 12px; border-radius:999px; border:2px dashed var(--gold-deep);
+    margin-left:8px; vertical-align:middle;
+  }
+
+  button{ font-family:inherit; border:none; cursor:pointer; touch-action:manipulation; }
+
+  .btn{
+    min-height:48px; padding:10px 22px; border-radius:12px; font-weight:800; font-size:16px;
+    background:var(--green); color:#fff; box-shadow:0 4px 0 var(--green-deep);
+  }
+  .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--green-deep); }
+  .btn.big{ font-size:20px; padding:16px 30px; }
+  .btn.ghost{ background:var(--card); color:var(--ink); box-shadow:0 4px 0 var(--card-border); border:2px solid var(--card-border); }
+  .btn:disabled{ opacity:.35; box-shadow:none; transform:none; cursor:default; }
+
+  .reset-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    min-height:40px; padding:8px 16px; border-radius:999px;
+    font-weight:800; font-size:14px;
+    background:#fff; color:var(--coral); border:2px solid var(--coral);
+  }
+  .reset-btn:active{ transform:translateY(2px); }
+  .reset-row{ display:flex; justify-content:flex-end; margin-bottom:8px; }
+
+  /* ---------- footer / nav ---------- */
+  .app-footer{
+    position:relative; z-index:2;
+    flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:10px 12px; background:rgba(255,253,246,0.94); border-top:3px solid var(--card-border);
+  }
+  .nav-btn{
+    min-height:52px; min-width:52px; padding:0 18px; border-radius:12px;
+    font-weight:800; font-size:16px; background:var(--sky-blue); color:#fff;
+    box-shadow:0 4px 0 var(--sky-blue-deep); display:flex; align-items:center; gap:6px;
+  }
+  .nav-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--sky-blue-deep); }
+  .nav-btn:disabled{ opacity:.3; box-shadow:none; transform:none; }
+  .nav-btn.ghost-nav{ background:var(--card); color:var(--ink); box-shadow:0 4px 0 var(--card-border); }
+
+  .stepping-stones{ display:flex; gap:6px; align-items:center; flex-wrap:nowrap; }
+  .stone{
+    min-height:44px; min-width:44px; border-radius:50%; background:#fff;
+    border:2px solid var(--card-border); font-weight:800; font-size:14px; color:var(--ink-soft);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .stone.done{ background:var(--green); border-color:var(--green-deep); color:#fff; }
+  .stone.current{ background:var(--gold); border-color:var(--gold-deep); color:var(--ink); transform:scale(1.12); }
+
+  .celebrate{
+    text-align:center; font-weight:800; color:var(--green-deep);
+    font-size:18px; margin-top:10px; min-height:26px;
+  }
+
+  .reveal-btn{
+    display:block; width:100%; text-align:left;
+    min-height:54px; padding:12px 16px; border-radius:12px;
+    background:#FDEDE3; border:2px dashed var(--wrong); color:var(--wrong);
+    font-weight:700; font-size:18px; font-style:italic;
+  }
+  .reveal-btn.correct{
+    background:#E9F1E5; border:2px solid var(--green); color:var(--green-deep); font-style:normal;
+  }
+  .reveal-btn.correct::before{ content:"✓ "; }
+
+  .fact-text{ font-size:clamp(17px,2.4vw,21px); font-weight:700; line-height:2.7; color:var(--ink); }
+  .fact-text sup{ font-size:11px; color:var(--ink-soft); font-weight:800; margin-right:1px; }
+  .cap-blank{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; min-width:38px; margin:0 1px;
+    border-radius:8px; border:3px dashed var(--rust); background:#fff;
+    font-weight:900; font-size:1em; color:var(--rust-deep); padding:0 6px;
+  }
+  .cap-blank.correct{ border-style:solid; border-color:var(--green); background:#E9F1E5; color:var(--green-deep); }
+  .stop-blank{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; min-width:30px; margin:0 2px;
+    border-radius:8px; border:3px dashed var(--rust); background:#fff;
+    font-weight:900; font-size:1.2em; color:var(--rust-deep);
+  }
+  .stop-blank.correct{ border-style:solid; border-color:var(--green); background:#E9F1E5; color:var(--green-deep); }
+
+  .facts-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+  .fact-item{ padding:8px 12px; border-radius:10px; font-weight:700; font-size:14px; border:2px solid; }
+  .fact-item.yes{ background:#E9F1E5; border-color:var(--green); color:var(--green-deep); }
+  .fact-item.no{ background:#FBE7DD; border-color:var(--wrong); color:var(--wrong); }
+
+  .word-blank{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:40px; padding:4px 12px; margin:2px; vertical-align:middle;
+    border-radius:8px; border:3px dashed var(--rust); background:#fff;
+    font-weight:900; color:var(--rust-deep);
+  }
+  .word-blank.filled{ border-style:solid; border-color:var(--green); background:#E9F1E5; color:var(--green-deep); }
+
+  .chip-row{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 2px; }
+  .word-chip{
+    min-height:44px; padding:8px 16px; border-radius:10px; font-weight:800; font-size:15px;
+    background:#fff; border:3px solid var(--card-border); color:var(--ink);
+  }
+  .word-chip.correct{ background:#E9F1E5; border-color:var(--green); color:var(--green-deep); }
+  .word-chip.used:not(.correct){ opacity:.35; }
+
+  .fact-text-final{ font-size:16px; line-height:1.7; color:var(--ink-soft); font-weight:600; text-align:center; }
+
+  .confetti-piece{ position:fixed; top:-30px; z-index:50; font-size:26px; pointer-events:none; animation: fall 1.1s ease-in forwards; }
+  @keyframes fall{ to{ transform:translateY(70vh) rotate(220deg); opacity:0; } }
+
+  .wobble{ animation:wobble .3s ease; }
+  @keyframes wobble{ 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+
+  @media (max-width:480px){
+    .nav-btn span.label{ display:none; }
+    .app-header h1{ font-size:14px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ fixed jungle-storybook backdrop ============ -->
+  <div class="stage-bg" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#BFE7FA"/>
+          <stop offset="100%" stop-color="#EAFBEF"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="1200" height="800" fill="url(#skyGrad)"/>
+      <circle cx="1040" cy="120" r="72" fill="#FFE29A" opacity="0.65"/>
+      <circle cx="1040" cy="120" r="50" fill="#FFC93C"/>
+      <g opacity="0.9" fill="#ffffff">
+        <ellipse cx="170" cy="110" rx="58" ry="21"/>
+        <ellipse cx="213" cy="98" rx="40" ry="17"/>
+        <ellipse cx="132" cy="102" rx="36" ry="15"/>
+        <ellipse cx="540" cy="70" rx="48" ry="17"/>
+        <ellipse cx="578" cy="60" rx="32" ry="13"/>
+      </g>
+      <path d="M0,560 Q150,500 300,545 T650,530 T1000,555 T1200,520 L1200,800 L0,800 Z" fill="#8FD49B"/>
+      <path d="M0,650 Q200,580 420,630 T820,610 T1200,640 L1200,800 L0,800 Z" fill="#4CAF6D"/>
+      <g fill="#2C8146" opacity="0.85">
+        <path d="M80,760 q6,-40 16,-52 q4,34 -2,52 Z"/>
+        <path d="M104,764 q2,-44 14,-58 q6,38 -4,58 Z"/>
+        <path d="M1120,740 q6,-40 16,-52 q4,34 -2,52 Z"/>
+        <path d="M1144,744 q2,-44 14,-58 q6,38 -4,58 Z"/>
+        <path d="M1096,748 q8,-36 18,-46 q2,32 -6,46 Z"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ============ header ============ -->
+  <header class="app-header">
+    <h1>Lesson 8 &middot; Writing<small>Academy Stars 2 &middot; Unit 1 &middot; Animal Fact File</small></h1>
+    <div class="star-tally" id="starTally">⭐ <span id="starCount">0</span>/3</div>
+  </header>
+
+  <!-- ============ main scrollable content ============ -->
+  <main class="app-main" id="appMain">
+
+    <!-- SCREEN 0 : WELCOME -->
+    <section class="screen active" data-screen="0">
+      <span class="eyebrow">Welcome</span>
+      <h2>Let's write an animal fact file!</h2>
+      <p class="instruction">Today we practise two writing rules, then use them to write about tigers and crocodiles.</p>
+      <div class="card" style="display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; background:#FFF3D6;">
+        <div style="flex:1 1 260px; min-width:240px;">
+          <p style="margin:0 0 8px; font-weight:800;">✓ Use capital letters and full stops</p>
+          <p style="margin:0 0 14px; color:var(--ink-soft);">Sentences start with a capital letter and end with a full stop (.). Country names always get a capital too.</p>
+          <p style="margin:0 0 8px; font-weight:800;">✓ Write an animal fact file</p>
+          <p style="margin:0; color:var(--ink-soft);">Use real facts to write true sentences about an animal.</p>
+        </div>
+        <div style="font-size:54px; line-height:1.1; text-align:center;">🐯🐊</div>
+      </div>
+      <div style="text-align:center; margin-top:22px;">
+        <button class="btn big" onclick="goNext()">Let's start! ▶</button>
+      </div>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="reset-btn" onclick="resetAll()">🔄 Reset whole lesson</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 1 : ACTIVITY 1 - RULES -->
+    <section class="screen" data-screen="1">
+      <span class="eyebrow">Activity 1</span>
+      <h2>Read and Follow</h2>
+      <p class="instruction">Tap each example to see it fixed!</p>
+      <div class="reset-row"><button class="reset-btn" onclick="resetActivity(1,'rules')">🔄 Reset</button></div>
+
+      <div class="card" style="margin-bottom:14px; background:#DCF1FB;">
+        <p style="font-weight:800; margin-top:0; font-size:18px;">📖 Rule 1 &middot; Capital Letters</p>
+        <p style="color:var(--ink-soft); margin-bottom:12px;">Use a capital letter at the beginning of a sentence, and for countries (like <strong>India</strong>).</p>
+        <p style="font-size:13px; color:var(--ink-soft); margin-bottom:6px;">Tap to fix it:</p>
+        <button class="reveal-btn" data-group="rules" data-answer="She lives in India.">she lives in india</button>
+      </div>
+
+      <div class="card" style="background:#FFF3D6;">
+        <p style="font-weight:800; margin-top:0; font-size:18px;">📖 Rule 2 &middot; Full Stops</p>
+        <p style="color:var(--ink-soft); margin-bottom:12px;">Use a full stop ( . ) at the end of a sentence.</p>
+        <p style="font-size:13px; color:var(--ink-soft); margin-bottom:6px;">Tap to fix it:</p>
+        <button class="reveal-btn" data-group="rules" data-answer="This is a tiger.">This is a tiger</button>
+      </div>
+
+      <p class="celebrate" data-group-msg="rules"></p>
+    </section>
+
+    <!-- SCREEN 2 : ACTIVITY 2 - TIGERS -->
+    <section class="screen" data-screen="2">
+      <span class="eyebrow">Activity 2</span>
+      <h2>Complete with Capital Letters and Full Stops</h2>
+      <p class="instruction">Tap each letter to make it a capital. Tap each box to add a full stop.</p>
+      <div class="reset-row"><button class="reset-btn" onclick="resetActivity(2,'a2')">🔄 Reset</button></div>
+
+      <div class="card" style="background:#FFE8D6;">
+        <div style="font-size:44px; text-align:center; margin-bottom:6px;">🐯</div>
+        <p style="text-align:center; font-weight:800; font-size:20px; margin:0 0 10px; color:var(--rust-deep);">Tigers</p>
+        <p class="fact-text">
+          <sup>1</sup> This is a tiger. <br>
+          <sup>2</sup><button class="cap-blank" data-group="a2">t</button>here are tigers in <sup>3</sup><button class="cap-blank" data-group="a2">c</button>hina and <sup>4</sup><button class="cap-blank" data-group="a2">i</button>ndia<button class="stop-blank" data-group="a2"></button><br>
+          <sup>5</sup><button class="cap-blank" data-group="a2">t</button>here aren't any tigers in <sup>6</sup><button class="cap-blank" data-group="a2">a</button>ustralia<button class="stop-blank" data-group="a2"></button><br>
+          <sup>7</sup><button class="cap-blank" data-group="a2">t</button>igers are orange, black and white<button class="stop-blank" data-group="a2"></button><br>
+          <sup>8</sup><button class="cap-blank" data-group="a2">t</button>hey've got long tails<button class="stop-blank" data-group="a2"></button><br>
+          <sup>9</sup><button class="cap-blank" data-group="a2">t</button>hey can jump and swim<button class="stop-blank" data-group="a2"></button>
+        </p>
+        <p class="celebrate" data-group-msg="a2"></p>
+      </div>
+    </section>
+
+    <!-- SCREEN 3 : ACTIVITY 3 - CROCODILES -->
+    <section class="screen" data-screen="3">
+      <span class="eyebrow">Activity 3</span>
+      <h2>Read the Facts and Complete the Text <span class="stamp-badge">⭐ Be a star!</span></h2>
+      <p class="instruction">Choose the correct word for each gap. Don't forget the full stops!</p>
+      <div class="reset-row"><button class="reset-btn" onclick="resetActivity(3,'a3')">🔄 Reset</button></div>
+
+      <div class="card" style="margin-bottom:14px; background:#FFF3D6;">
+        <p style="font-weight:800; margin:0 0 10px; font-size:16px;">📋 Facts Box &middot; Crocodiles</p>
+        <div class="facts-grid">
+          <div class="fact-item yes">✓ Australia and India</div>
+          <div class="fact-item no">✗ Russia</div>
+          <div class="fact-item yes">✓ green and brown</div>
+          <div class="fact-item yes">✓ big teeth</div>
+          <div class="fact-item yes">✓ swim, run</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px; text-align:center; background:#E1F5E4;">
+        <div style="font-size:40px;">🐊</div>
+        <p class="fact-text" style="margin:4px 0 0;">This is a crocodile.</p>
+      </div>
+
+      <div class="card sentence-card" style="margin-bottom:12px; background:#DCF1FB;">
+        <p class="fact-text">There are crocodiles in <span class="word-blank" id="wbAus">_____</span> and <span class="word-blank" id="wbInd">_____</span><button class="stop-blank" data-group="a3"></button></p>
+        <div class="chip-row">
+          <button class="word-chip" data-correct="1" data-group="a3" data-fill="wbAus" data-word="Australia">Australia</button>
+          <button class="word-chip" data-fill="wbAus">Russia</button>
+        </div>
+        <div class="chip-row">
+          <button class="word-chip" data-correct="1" data-group="a3" data-fill="wbInd" data-word="India">India</button>
+          <button class="word-chip" data-fill="wbInd">China</button>
+        </div>
+      </div>
+
+      <div class="card sentence-card" style="margin-bottom:12px; background:#FBE3EE;">
+        <p class="fact-text">There aren't any crocodiles in <span class="word-blank" id="wbRus">_____</span><button class="stop-blank" data-group="a3"></button></p>
+        <div class="chip-row">
+          <button class="word-chip" data-correct="1" data-group="a3" data-fill="wbRus" data-word="Russia">Russia</button>
+          <button class="word-chip" data-fill="wbRus">Australia</button>
+        </div>
+      </div>
+
+      <div class="card sentence-card" style="margin-bottom:12px; background:#E1F5E4;">
+        <p class="fact-text">Crocodiles are <span class="word-blank" id="wbGreen">_____</span> and <span class="word-blank" id="wbBrown">_____</span><button class="stop-blank" data-group="a3"></button></p>
+        <div class="chip-row">
+          <button class="word-chip" data-correct="1" data-group="a3" data-fill="wbGreen" data-word="green">green</button>
+          <button class="word-chip" data-fill="wbGreen">orange</button>
+        </div>
+        <div class="chip-row">
+          <button class="word-chip" data-correct="1" data-group="a3" data-fill="wbBrown" data-word="brown">brown</button>
+          <button class="word-chip" data-fill="wbBrown">black</button>
+        </div>
+      </div>
+
+      <div class="card sentence-card" style="margin-bottom:12px; background:#FFE8D6;">
+        <p class="fact-text">They've got <span class="word-blank" id="wbTeeth">_____</span><button class="stop-blank" data-group="a3"></button></p>
+        <div class="chip-row">
+          <button class="word-chip" data-correct="1" data-group="a3" data-fill="wbTeeth" data-word="big teeth">big teeth</button>
+          <button class="word-chip" data-fill="wbTeeth">long tails</button>
+        </div>
+      </div>
+
+      <div class="card sentence-card" style="background:#F1E6FB;">
+        <p class="fact-text">They can <span class="word-blank" id="wbSwim">_____</span> and <span class="word-blank" id="wbRun">_____</span><button class="stop-blank" data-group="a3"></button></p>
+        <div class="chip-row">
+          <button class="word-chip" data-correct="1" data-group="a3" data-fill="wbSwim" data-word="swim">swim</button>
+          <button class="word-chip" data-fill="wbSwim">jump</button>
+        </div>
+        <div class="chip-row">
+          <button class="word-chip" data-correct="1" data-group="a3" data-fill="wbRun" data-word="run">run</button>
+          <button class="word-chip" data-fill="wbRun">fly</button>
+        </div>
+      </div>
+
+      <p class="celebrate" data-group-msg="a3"></p>
+    </section>
+
+    <!-- SCREEN 4 : WRAP-UP -->
+    <section class="screen" data-screen="4">
+      <span class="eyebrow">Well Done</span>
+      <h2>You're a Writer! 🖊️</h2>
+      <p class="instruction">You used capital letters and full stops to write two animal fact files. Read them to a partner!</p>
+
+      <div class="card" style="margin-bottom:14px; background:#FFE8D6;">
+        <div style="font-size:36px; text-align:center;">🐯</div>
+        <p style="text-align:center; font-weight:800; font-size:18px; margin:4px 0 10px;">Tigers</p>
+        <p class="fact-text-final">This is a tiger. There are tigers in China and India. There aren't any tigers in Australia. Tigers are orange, black and white. They've got long tails. They can jump and swim.</p>
+      </div>
+
+      <div class="card" style="background:#E1F5E4;">
+        <div style="font-size:36px; text-align:center;">🐊</div>
+        <p style="text-align:center; font-weight:800; font-size:18px; margin:4px 0 10px;">Crocodiles</p>
+        <p class="fact-text-final">This is a crocodile. There are crocodiles in Australia and India. There aren't any crocodiles in Russia. Crocodiles are green and brown. They've got big teeth. They can swim and run.</p>
+      </div>
+
+      <div style="text-align:center; margin-top:20px; font-size:16px; color:var(--ink-soft); font-weight:700;">
+        ⭐⭐⭐ You earned all your stars!
+      </div>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="reset-btn" onclick="resetAll()">🔄 Reset whole lesson</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ footer / navigation ============ -->
+  <footer class="app-footer">
+    <button class="nav-btn ghost-nav" id="backBtn" onclick="goBack()">◀ <span class="label">Back</span></button>
+    <div class="stepping-stones" id="steppingStones"></div>
+    <button class="nav-btn" id="nextBtn" onclick="goNext()"><span class="label">Next</span> ▶</button>
+  </footer>
+
+<script>
+  // ============================================================
+  //  NAVIGATION
+  // ============================================================
+  var TOTAL_SCREENS = 5;
+  var currentScreen = 0;
+  var starsEarned = {};
+
+  function renderStones(){
+    var wrap = document.getElementById('steppingStones');
+    wrap.innerHTML = '';
+    for (var i=0;i<TOTAL_SCREENS;i++){
+      var b = document.createElement('button');
+      b.className = 'stone' + (i===currentScreen ? ' current' : '') + (i<currentScreen ? ' done' : '');
+      b.textContent = (i+1);
+      b.setAttribute('aria-label','Go to screen '+(i+1));
+      b.onclick = (function(idx){ return function(){ showScreen(idx); }; })(i);
+      wrap.appendChild(b);
+    }
+  }
+
+  function showScreen(n){
+    if (n<0 || n>=TOTAL_SCREENS) return;
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    var target = document.querySelector('.screen[data-screen="'+n+'"]');
+    if (target) target.classList.add('active');
+    currentScreen = n;
+    document.getElementById('appMain').scrollTop = 0;
+    document.getElementById('backBtn').disabled = (n===0);
+    document.getElementById('nextBtn').disabled = (n===TOTAL_SCREENS-1);
+    renderStones();
+  }
+  function goNext(){ showScreen(currentScreen+1); }
+  function goBack(){ showScreen(currentScreen-1); }
+
+  // ============================================================
+  //  STARS + CELEBRATION
+  // ============================================================
+  function earnStar(key){
+    if (starsEarned[key]) return;
+    starsEarned[key] = true;
+    document.getElementById('starCount').textContent = Object.keys(starsEarned).length;
+    burstConfetti();
+  }
+  function celebrateGroup(group){
+    earnStar(group);
+    var msg = document.querySelector('.celebrate[data-group-msg="'+group+'"]');
+    if (msg) msg.textContent = '⭐ Well done! ⭐';
+  }
+  function burstConfetti(){
+    var symbols = ['🌟','⭐','✨'];
+    for (var i=0;i<10;i++){
+      var span = document.createElement('span');
+      span.className = 'confetti-piece';
+      span.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+      span.style.left = (Math.random()*90+5) + 'vw';
+      span.style.animationDelay = (Math.random()*0.3)+'s';
+      document.body.appendChild(span);
+      (function(el){ setTimeout(function(){ el.remove(); }, 1400); })(span);
+    }
+  }
+  function checkGroupComplete(group){
+    if (!group) return;
+    var items = document.querySelectorAll('[data-group="'+group+'"]');
+    var allDone = true;
+    items.forEach(function(b){ if(!b.classList.contains('correct')) allDone = false; });
+    if (allDone && items.length) celebrateGroup(group);
+  }
+
+  // ============================================================
+  //  ACTIVITY 1: tap-to-fix rule examples
+  // ============================================================
+  function setupRevealBtns(root){
+    (root||document).querySelectorAll('.reveal-btn').forEach(function(btn){
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function(){
+        if (btn.classList.contains('correct')) return;
+        btn.textContent = btn.dataset.answer;
+        btn.classList.add('correct');
+        checkGroupComplete(btn.dataset.group);
+      });
+    });
+  }
+
+  // ============================================================
+  //  ACTIVITY 2: capital-letter blanks + full-stop blanks
+  // ============================================================
+  function setupCapBlanks(root){
+    (root||document).querySelectorAll('.cap-blank').forEach(function(btn){
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function(){
+        if (btn.classList.contains('correct')) return;
+        btn.textContent = btn.textContent.toUpperCase();
+        btn.classList.add('correct');
+        checkGroupComplete(btn.dataset.group);
+      });
+    });
+  }
+  function setupStopBlanks(root){
+    (root||document).querySelectorAll('.stop-blank').forEach(function(btn){
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function(){
+        if (btn.classList.contains('correct')) return;
+        btn.textContent = '.';
+        btn.classList.add('correct');
+        checkGroupComplete(btn.dataset.group);
+      });
+    });
+  }
+
+  // ============================================================
+  //  ACTIVITY 3: word-choice chips that fill word-blanks
+  // ============================================================
+  function setupWordChips(root){
+    (root||document).querySelectorAll('.word-chip').forEach(function(btn){
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function(){
+        if (btn.disabled) return;
+        var targetId = btn.dataset.fill;
+        var target = document.getElementById(targetId);
+        if (btn.dataset.correct === '1'){
+          btn.classList.add('correct');
+          if (target){ target.textContent = btn.dataset.word || btn.textContent; target.classList.add('filled'); }
+          document.querySelectorAll('.word-chip[data-fill="'+targetId+'"]').forEach(function(c){ c.disabled = true; c.classList.add('used'); });
+          if (btn.dataset.group) checkGroupComplete(btn.dataset.group);
+        } else {
+          btn.classList.add('wobble');
+          setTimeout(function(){ btn.classList.remove('wobble'); }, 300);
+        }
+      });
+    });
+  }
+
+  // ============================================================
+  //  RESET
+  // ============================================================
+  function captureOriginals(root){
+    (root||document).querySelectorAll('.reveal-btn, .cap-blank, .stop-blank, .word-blank').forEach(function(el){
+      if (el.dataset.original === undefined) el.dataset.original = el.textContent;
+    });
+  }
+  function resetActivity(screenNum, groupKey){
+    var scope = document.querySelector('.screen[data-screen="'+screenNum+'"]');
+    if (!scope) return;
+    scope.querySelectorAll('.reveal-btn, .cap-blank, .stop-blank, .word-blank').forEach(function(el){
+      if (el.dataset.original !== undefined) el.textContent = el.dataset.original;
+      el.classList.remove('correct','filled','wobble');
+    });
+    scope.querySelectorAll('.word-chip').forEach(function(el){
+      el.disabled = false;
+      el.classList.remove('correct','used','wobble');
+    });
+    var msg = scope.querySelector('.celebrate[data-group-msg="'+groupKey+'"]');
+    if (msg) msg.textContent = '';
+    if (starsEarned[groupKey]){
+      delete starsEarned[groupKey];
+      document.getElementById('starCount').textContent = Object.keys(starsEarned).length;
+    }
+  }
+  function resetAll(){
+    resetActivity(1,'rules');
+    resetActivity(2,'a2');
+    resetActivity(3,'a3');
+  }
+
+  // Init
+  renderStones();
+  setupRevealBtns(document);
+  setupCapBlanks(document);
+  setupStopBlanks(document);
+  setupWordChips(document);
+  captureOriginals(document);
+</script>
+</body>
+</html>
